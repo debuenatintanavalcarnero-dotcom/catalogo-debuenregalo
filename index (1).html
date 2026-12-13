@@ -1,0 +1,3246 @@
+<!DOCTYPE html>
+<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjQ5MTQ4Mzk4NzY5Nzk4NzIyNiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzhkYjc2M2M1NzlkZjQ0NTBfaW5kZXguaHRtbC03MzUifSwiZXhwIjoxNzk3MTgzNTMwLCJpYXQiOjE3OTcxNzk5MzAsImFsZyI6IlJTMjU2In0.aR6pXYT3k4l1nsh4SmuI-3Xe-FWHAEt4qF98swJS3LPdwUu4KCC9YF7-lqCU5TKlRJIoJQ7nfJrXLUhmDhBO9pzJ_V4DnUQS778zb2K1eALr8V5Jq8_lU6hUkaOX5UmvqGdIlxMrOSQNqsgPXSITd7jVuCq_44yG0HNOPa214f5HGMdF7EH2fNA1Z7kSl3gTvyCcQGcc658fo5YT5WWcbFNKXimXg6bQQMceD07ur78_FycQ60Sw4MqQS-ow_J2nrpLbJUiutWGpYq2fp2Pr6LEJhwIBnWoenPQX9uXlgtuczjqkVUcA9edJ0IxKThcRJbZkgtsOFhAnPXHOAY9lrw","c_8db763c579df4450_index.html-735")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo Navideño Artesanal</title>
+
+  <!-- Tipografías Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Iconos Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            cardborder: '#E6DDD0',
+            berry: '#B8292F',
+            'berry-dark': '#911E23',
+            pine: '#1B4332',
+            'pine-light': '#285E47',
+            gold: '#C59B27',
+            'gold-soft': '#F5EDD6',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Transiciones suaves para tarjetas y zoom de imágenes */
+    .product-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+    }
+    .product-img {
+      transition: transform 0.4s ease;
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.03);
+    }
+
+    /* Ocultar barra de desplazamiento en pestañas horizontales */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Fondo ilustrado sutil para piezas sin foto subida */
+    .placeholder-slot-bg {
+      background-color: #F7F1E5;
+      background-image: radial-gradient(#C59B27 0.75px, transparent 0.75px);
+      background-size: 16px 16px;
+    }
+    .placeholder-slot-bg svg {
+      transition: transform 0.35s ease;
+    }
+    .product-card:hover .placeholder-slot-bg svg {
+      transform: scale(1.04);
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-4{bottom:1rem}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.left-4{left:1rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.bottom-3{bottom:0.75rem}.left-3{left:0.75rem}.top-3{top:0.75rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-10{z-index:10}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-4{margin-top:1rem}.mr-1{margin-right:0.25rem}.mr-1\.5{margin-right:0.375rem}.mt-3{margin-top:0.75rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-20{height:5rem}.h-4{height:1rem}.h-9{height:2.25rem}.h-full{height:100%}.h-3{height:0.75rem}.h-8{height:2rem}.max-h-\[75vh\]{max-height:75vh}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.min-h-\[260px\]{min-height:260px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-20{width:5rem}.w-4{width:1rem}.w-9{width:2.25rem}.w-full{width:100%}.w-3{width:0.75rem}.w-8{width:2rem}.min-w-0{min-width:0px}.min-w-\[1\.4rem\]{min-width:1.4rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-\[90vw\]{max-width:90vw}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-1{gap:0.25rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-berry\/50{border-color:rgb(184 41 47 / 0.5)}.border-cardborder{--tw-border-opacity:1;border-color:rgb(230 221 208 / var(--tw-border-opacity, 1))}.border-gold\/30{border-color:rgb(197 155 39 / 0.3)}.border-gold\/40{border-color:rgb(197 155 39 / 0.4)}.border-gold\/50{border-color:rgb(197 155 39 / 0.5)}.border-gold\/60{border-color:rgb(197 155 39 / 0.6)}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-black\/15{border-color:rgb(0 0 0 / 0.15)}.border-pine{--tw-border-opacity:1;border-color:rgb(27 67 50 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.bg-cream{--tw-bg-opacity:1;background-color:rgb(250 246 240 / var(--tw-bg-opacity, 1))}.bg-\[\#25D366\]{--tw-bg-opacity:1;background-color:rgb(37 211 102 / var(--tw-bg-opacity, 1))}.bg-berry{--tw-bg-opacity:1;background-color:rgb(184 41 47 / var(--tw-bg-opacity, 1))}.bg-black\/60{background-color:rgb(0 0 0 / 0.6)}.bg-black\/65{background-color:rgb(0 0 0 / 0.65)}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-cream\/50{background-color:rgb(250 246 240 / 0.5)}.bg-cream\/60{background-color:rgb(250 246 240 / 0.6)}.bg-gold{--tw-bg-opacity:1;background-color:rgb(197 155 39 / var(--tw-bg-opacity, 1))}.bg-gold-soft{--tw-bg-opacity:1;background-color:rgb(245 237 214 / var(--tw-bg-opacity, 1))}.bg-gold-soft\/40{background-color:rgb(245 237 214 / 0.4)}.bg-gold-soft\/70{background-color:rgb(245 237 214 / 0.7)}.bg-pine{--tw-bg-opacity:1;background-color:rgb(27 67 50 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-900{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-pine\/80{background-color:rgb(27 67 50 / 0.8)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-pine\/95{background-color:rgb(27 67 50 / 0.95)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-berry{--tw-gradient-from:#B8292F var(--tw-gradient-from-position);--tw-gradient-to:rgb(184 41 47 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-berry-dark{--tw-gradient-to:#911E23 var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.p-1{padding:0.25rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.pb-2{padding-bottom:0.5rem}.pb-24{padding-bottom:6rem}.pb-4{padding-bottom:1rem}.pl-11{padding-left:2.75rem}.pl-2{padding-left:0.5rem}.pr-10{padding-right:2.5rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-6{padding-top:1.5rem}.pt-3{padding-top:0.75rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.font-sans{font-family:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif}.font-serif{font-family:"Playfair Display", Georgia, serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[10px\]{font-size:10px}.text-\[9px\]{font-size:9px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-berry{--tw-text-opacity:1;color:rgb(184 41 47 / var(--tw-text-opacity, 1))}.text-cream{--tw-text-opacity:1;color:rgb(250 246 240 / var(--tw-text-opacity, 1))}.text-gold{--tw-text-opacity:1;color:rgb(197 155 39 / var(--tw-text-opacity, 1))}.text-gold-soft{--tw-text-opacity:1;color:rgb(245 237 214 / var(--tw-text-opacity, 1))}.text-pine{--tw-text-opacity:1;color:rgb(27 67 50 / var(--tw-text-opacity, 1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228 / var(--tw-text-opacity, 1))}.text-stone-200\/90{color:rgb(231 229 228 / 0.9)}.text-stone-300{--tw-text-opacity:1;color:rgb(214 211 209 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.decoration-dotted{-webkit-text-decoration-style:dotted;text-decoration-style:dotted}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-stone-400::placeholder{--tw-placeholder-opacity:1;color:rgb(168 162 158 / var(--tw-placeholder-opacity, 1))}.accent-berry{accent-color:#B8292F}.accent-pine{accent-color:#1B4332}.opacity-0{opacity:0}.opacity-90{opacity:0.9}.opacity-100{opacity:1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-pine *::selection{--tw-bg-opacity:1;background-color:rgb(27 67 50 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-pine::selection{--tw-bg-opacity:1;background-color:rgb(27 67 50 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:border-pine\/50:hover{border-color:rgb(27 67 50 / 0.5)}.hover\:bg-\[\#1EBE5D\]:hover{--tw-bg-opacity:1;background-color:rgb(30 190 93 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.hover\:bg-berry-dark:hover{--tw-bg-opacity:1;background-color:rgb(145 30 35 / var(--tw-bg-opacity, 1))}.hover\:bg-pine-light:hover{--tw-bg-opacity:1;background-color:rgb(40 94 71 / var(--tw-bg-opacity, 1))}.hover\:bg-red-100:hover{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-gold-soft:hover{--tw-bg-opacity:1;background-color:rgb(245 237 214 / var(--tw-bg-opacity, 1))}.hover\:text-berry:hover{--tw-text-opacity:1;color:rgb(184 41 47 / var(--tw-text-opacity, 1))}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:brightness-110:hover{--tw-brightness:brightness(1.1);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus\:border-berry:focus{--tw-border-opacity:1;border-color:rgb(184 41 47 / var(--tw-border-opacity, 1))}.focus\:border-pine:focus{--tw-border-opacity:1;border-color:rgb(27 67 50 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-pine\/15:focus{--tw-ring-color:rgb(27 67 50 / 0.15)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-35:disabled{opacity:0.35}.group:hover .group-hover\:bg-pine{--tw-bg-opacity:1;background-color:rgb(27 67 50 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:opacity-100{opacity:1}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:hidden{display:none}.sm\:h-11{height:2.75rem}.sm\:w-11{width:2.75rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}.sm\:opacity-0{opacity:0}}@media (min-width: 768px){.md\:w-2\/5{width:40%}.md\:w-3\/5{width:60%}.md\:flex-row{flex-direction:row}}@media (min-width: 1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="bg-cream text-stone-800 font-sans antialiased selection:bg-pine selection:text-white">
+
+  <!-- DATOS INCRUSTADOS DEL CATÁLOGO (PRODUCTOS + FOTOS) PARA AUTONOMÍA TOTAL -->
+  <script id="embedded-catalog-state" type="application/json">{
+  "products": [
+    {
+      "id": "p1",
+      "name": "Servilletero Grinch",
+      "price": 6,
+      "category": "Mesa y Servilletas",
+      "description": "Original servilletero navideño con diseño del Grinch en verde festivo.",
+      "artKey": "servilletero-grinch",
+      "novedad": false,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p1",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Decoración navideña para servilletas",
+      "price": 8,
+      "category": "Mesa y Servilletas",
+      "description": "Aros decorativos navideños para servilletas con motivos festivos.",
+      "artKey": "decoracion-servilletas",
+      "novedad": false,
+      "personalizable": false,
+      "variantLabel": "Formato",
+      "variants": [
+        {
+          "id": "pack-6",
+          "label": "Pack de 6 (8,00 €)",
+          "price": 8,
+          "slotId": "p2"
+        },
+        {
+          "id": "unidad",
+          "label": "Unidad suelta (1,50 €)",
+          "price": 1.5,
+          "slotId": "p2"
+        }
+      ],
+      "photoSlots": [
+        {
+          "slotId": "p2",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "Love Nacimiento",
+      "price": 12,
+      "category": "Nacimientos y Esculturas",
+      "description": "Escultura decorativa navideña con la palabra Love y escena del Nacimiento.",
+      "artKey": "love-nacimiento",
+      "novedad": false,
+      "personalizable": false,
+      "variantLabel": "Modelo",
+      "variants": [
+        {
+          "id": "modelo-1",
+          "label": "Modelo 1 (con farol y árbol)",
+          "price": 12,
+          "slotId": "p3_m1"
+        },
+        {
+          "id": "modelo-2",
+          "label": "Modelo 2 (con ovejita)",
+          "price": 12,
+          "slotId": "p3_m2"
+        }
+      ],
+      "photoSlots": [
+        {
+          "slotId": "p3_m1",
+          "label": "Modelo 1 (con farol y árbol)"
+        },
+        {
+          "slotId": "p3_m2",
+          "label": "Modelo 2 (con ovejita)"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "Escultura José y María",
+      "price": 12,
+      "category": "Nacimientos y Esculturas",
+      "description": "Delicada figura decorativa de José y María en acabado artesanal.",
+      "artKey": "escultura-jose-maria",
+      "novedad": false,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p4",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "Bandeja Virgen María",
+      "price": 10,
+      "category": "Nacimientos y Esculturas",
+      "description": "Bandeja decorativa artesanal con figura de la Virgen María.",
+      "artKey": "bandeja-virgen-maria",
+      "novedad": false,
+      "personalizable": false,
+      "variantLabel": "Color",
+      "variants": [
+        {
+          "id": "lila",
+          "label": "Lila",
+          "price": 10,
+          "slotId": "p5",
+          "dot": "#B392E8"
+        },
+        {
+          "id": "beige",
+          "label": "Beige",
+          "price": 10,
+          "slotId": "p5",
+          "dot": "#D2B48C"
+        }
+      ],
+      "photoSlots": [
+        {
+          "slotId": "p5",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "Casita navideña",
+      "price": 8,
+      "category": "Decoración y Figuras",
+      "description": "Encantadora casita navideña decorativa en rojo y blanco.",
+      "artKey": "casita-navidena",
+      "novedad": false,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p6",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "Posavasos navideños (Pack 4)",
+      "price": 10,
+      "category": "Mesa y Servilletas",
+      "description": "Set de 4 posavasos navideños con caja soporte a juego.",
+      "artKey": "posavasos-navidenos",
+      "novedad": false,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p7",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "Bandeja navideña para dulces",
+      "price": 10,
+      "category": "Bandejas y Mesa",
+      "description": "Bandeja circular compartimentada con motivos navideños para dulces y turrones.",
+      "artKey": "bandeja-dulces",
+      "novedad": false,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p8",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "Trineo porta vinos",
+      "price": 12,
+      "category": "Bandejas y Mesa",
+      "description": "Elegante trineo navideño porta botellas ideal para regalo o centro de mesa.",
+      "artKey": "trineo-porta-vinos",
+      "novedad": false,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p9",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "Jack navideño",
+      "price": 25,
+      "category": "Decoración y Figuras",
+      "description": "Figura coleccionable de Jack vestido de Papá Noel con base.",
+      "artKey": "jack-navideno",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p10",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "name": "Servilletero reno",
+      "price": 6,
+      "category": "Mesa y Servilletas",
+      "description": "Servilletero navideño con silueta calada de reno rojo sobre base verde.",
+      "artKey": "servilletero-reno",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p11",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "name": "Pack 4 figuras navideñas",
+      "price": 10,
+      "category": "Decoración y Figuras",
+      "description": "Conjunto de 4 adorables figuras navideñas texturizadas (gnomos, reno y cascanueces).",
+      "artKey": "pack-4-figuras",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p12",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "name": "Plato para Santa",
+      "price": 12,
+      "category": "Bandejas y Mesa",
+      "description": "Bandeja especial para dejar leche, galletas y zanahorias a Santa y sus renos.",
+      "artKey": "plato-para-santa",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p13",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "name": "Pack esferas Pokémon",
+      "price": 8,
+      "category": "Esferas y Adornos",
+      "description": "Pack de esferas navideñas temáticas de Pokémon para el árbol.",
+      "artKey": "pack-esferas-pokemon",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p14",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "name": "Esferas personalizadas",
+      "price": 4,
+      "category": "Esferas y Adornos",
+      "description": "Esfera navideña personalizada con el nombre que elijas (4,00 € la unidad).",
+      "artKey": "esferas-personalizadas",
+      "novedad": true,
+      "personalizable": true,
+      "photoSlots": [
+        {
+          "slotId": "p15",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "name": "Nacimiento con vela (incluye vela)",
+      "price": 12,
+      "category": "Nacimientos y Esculturas",
+      "description": "Centro navideño con Nacimiento, árbol y bandeja con vela incluida.",
+      "artKey": "nacimiento-con-vela",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p16",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "name": "Pack 9 esferas HP",
+      "price": 12,
+      "category": "Esferas y Adornos",
+      "description": "Set de 9 adornos navideños inspirados en el universo mágico de Harry Potter.",
+      "artKey": "pack-9-esferas-hp",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p17",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "name": "Portavelas Snowman (incluye vela)",
+      "price": 8,
+      "category": "Decoración y Figuras",
+      "description": "Simpático muñeco de nieve portavelas con bufanda roja y vela incluida.",
+      "artKey": "portavelas-snowman",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p18",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "name": "Betty Boop Jazz",
+      "price": 35,
+      "category": "Decoración y Figuras",
+      "description": "Figura decorativa estilo vintage de Betty Boop cantando jazz.",
+      "artKey": "betty-boop-jazz",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p19",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "name": "Soporte de Vino Grinch",
+      "price": 18,
+      "category": "Bandejas y Mesa",
+      "description": "Divertido soporte navideño del Grinch para presentar botellas de vino en tu mesa.",
+      "artKey": "soporte-vino-grinch",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p20",
+          "label": "Foto principal"
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "name": "Servilletero lazo",
+      "price": 8,
+      "category": "Mesa y Servilletas",
+      "description": "Elegante servilletero navideño con diseño de lazo festivo para vestir la mesa.",
+      "artKey": "servilletero-lazo",
+      "novedad": true,
+      "personalizable": false,
+      "photoSlots": [
+        {
+          "slotId": "p21",
+          "label": "Foto principal"
+        }
+      ]
+    }
+  ],
+  "photos": {}
+}</script>
+
+  <!-- INPUTS OCULTOS PARA SUBIR FOTOS DESDE LA GALERÍA -->
+  <input type="file" id="cardPhotoInput" accept="image/*" class="hidden" onchange="handleCardPhotoSelected(event)">
+  <input type="file" id="modalPhotoInput" accept="image/*" class="hidden" onchange="handleModalPhotoSelected(event)">
+
+  <!-- CABECERA PRINCIPAL -->
+  <header class="sticky top-0 z-40 bg-pine text-white shadow-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+      <!-- Marca y Título (5 toques rápidos activan el Modo Gestor oculto) -->
+      <div id="secretAdminTrigger" onclick="handleSecretTitleTap()" class="flex items-center gap-3 min-w-0 cursor-pointer select-none" title="Catálogo Navideño Artesanal">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-berry flex items-center justify-center shadow-inner border border-gold/50 shrink-0">
+          <i class="fa-solid fa-tree text-gold text-lg sm:text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-cream truncate">
+            Catálogo Navideño Artesanal
+          </h1>
+          <p class="text-[11px] sm:text-xs text-stone-200/90 truncate">
+            Detalles navideños hechos con mimo · Pedidos por WhatsApp
+          </p>
+        </div>
+      </div>
+
+      <!-- Botón Mi Pedido -->
+      <button type="button" onclick="toggleCart(true)" class="bg-berry hover:bg-berry-dark text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-sm transition flex items-center gap-2 border border-white/15 active:scale-95 shrink-0">
+        <i class="fa-solid fa-bag-shopping text-gold"></i>
+        <span>Mi Pedido</span>
+        <span id="headerCartBadge" class="bg-gold text-stone-900 font-extrabold text-xs px-2 py-0.5 rounded-full min-w-[1.4rem] text-center">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PANEL SUPERIOR DEL MODO GESTOR (OCULTO POR DEFECTO EN VISTA CLIENTE) -->
+  <section id="adminManagerBar" class="bg-gold-soft border-b-2 border-gold/50 shadow-xs hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 bg-pine text-gold text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Modo Gestor Activo
+            </span>
+            <span id="adminStatsBadge" class="bg-berry text-white text-xs font-bold px-3 py-1 rounded-full">21 productos · 0 fotos cargadas</span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-700 mt-1.5">
+            Añade artículos nuevos, sube fotos o edita precios. Cuando termines, descarga <strong>index.html</strong> actualizado para subirlo encima en GitHub Pages sin cambiar el enlace.
+          </p>
+        </div>
+
+        <!-- Acciones principales del Gestor -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+          <button type="button" onclick="openProductEditorModal(null)" class="bg-pine hover:bg-pine-light text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
+            <i class="fa-solid fa-plus text-gold"></i>
+            <span>+ Añadir Producto Nuevo</span>
+          </button>
+
+          <button type="button" onclick="downloadUpdatedIndexHtml()" class="bg-gradient-to-r from-berry to-berry-dark hover:brightness-110 text-white font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-md border border-gold/60 transition flex items-center justify-center gap-2 active:scale-95">
+            <i class="fa-solid fa-file-arrow-down text-gold"></i>
+            <span>Descargar index.html Actualizado</span>
+          </button>
+
+          <button type="button" onclick="openBackupShareModal()" class="bg-white hover:bg-amber-50 text-pine font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-sm border border-cardborder transition flex items-center justify-center gap-2 active:scale-95">
+            <i class="fa-solid fa-share-nodes text-berry"></i>
+            <span>Compartir / Copiar HTML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra secundaria: Salir a vista cliente / Restaurar cambios locales -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gold/30 text-xs">
+        <button type="button" onclick="exitAdminMode()" class="font-bold text-pine hover:text-berry flex items-center gap-1.5 py-1">
+          <i class="fa-solid fa-eye"></i>
+          <span>Cerrar Modo Gestor (Ver como Cliente)</span>
+        </button>
+
+        <button type="button" onclick="openResetConfirmModal()" class="font-semibold text-stone-500 hover:text-berry underline decoration-dotted py-1">
+          Restaurar cambios locales no exportados
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÚSQUEDA Y FILTROS POR CATEGORÍA -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
+      <!-- Buscador en tiempo real -->
+      <div class="relative flex-1 max-w-md">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+        <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Buscar servilletero, lazo, nacimiento, vino, esferas..." class="w-full pl-11 pr-10 py-2.5 bg-white border border-cardborder rounded-2xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:border-pine focus:ring-2 focus:ring-pine/15 shadow-2xs">
+        <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1" aria-label="Limpiar búsqueda">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Contador de productos visibles -->
+      <p id="resultsCounter" class="text-xs sm:text-sm text-stone-500 font-medium">Mostrando 21 productos</p>
+    </div>
+
+    <!-- Pestañas de Categorías (se generan dinámicamente para incluir nuevas categorías creadas por ti) -->
+    <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar"></div>
+  </section>
+
+  <!-- CUADRÍCULA DE PRODUCTOS -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- Estado vacío si no hay resultados -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-cardborder mt-4">
+      <div class="w-14 h-14 rounded-full bg-gold-soft text-pine mx-auto flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-snowflake"></i>
+      </div>
+      <h2 class="font-serif text-xl font-bold text-pine mb-1">No hemos encontrado coincidencias</h2>
+      <p class="text-sm text-stone-500 mb-5">Prueba con otro término de búsqueda o muestra todo el catálogo.</p>
+      <button type="button" onclick="resetFilters()" class="bg-pine hover:bg-pine-light text-white text-sm font-semibold px-5 py-2.5 rounded-2xl transition">
+        Mostrar todos los productos
+      </button>
+    </div>
+  </main>
+
+  <!-- BOTÓN FLOTANTE INFERIOR PARA MÓVIL -->
+  <div class="fixed bottom-4 right-4 z-30 sm:hidden">
+    <button type="button" onclick="toggleCart(true)" class="bg-berry hover:bg-berry-dark text-white font-bold px-4 py-3 rounded-full shadow-xl border border-gold/40 flex items-center gap-2 active:scale-95">
+      <i class="fa-solid fa-bag-shopping text-gold"></i>
+      <span class="text-xs">Pedido</span>
+      <span id="floatingCartBadge" class="bg-gold text-stone-900 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+      <span id="floatingCartTotal" class="text-xs font-semibold text-gold-soft border-l border-white/20 pl-2">0,00 €</span>
+    </button>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-pine text-stone-300 border-t border-white/10 py-8 px-4 text-center text-xs sm:text-sm">
+    <div class="max-w-4xl mx-auto space-y-1.5">
+      <p class="font-serif text-base text-cream font-semibold">Catálogo Navideño Artesanal</p>
+      <p>Precios en euros (€). Añade tus productos a <strong>Mi Pedido</strong> y envíanos tu lista directamente por WhatsApp al <strong>+34 614 359 338</strong>.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL LIGHTBOX DE VISTA AMPLIADA -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs" onclick="if (event.target === this) closeLightbox()">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-cardborder flex flex-col md:flex-row max-h-[90vh]">
+      <div id="lightboxMediaContainer" class="md:w-3/5 bg-stone-900 flex items-center justify-center relative min-h-[260px]">
+        <img id="lightboxImage" src="" alt="" class="max-h-[75vh] w-full object-contain">
+        <div id="lightboxSvgFallback" class="hidden w-full h-full items-center justify-center p-4 bg-gold-soft/40"></div>
+      </div>
+      <div class="md:w-2/5 p-6 flex flex-col justify-between bg-white overflow-y-auto">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <span id="lightboxCategory" class="text-[11px] font-bold uppercase tracking-wider text-pine bg-gold-soft px-3 py-1 rounded-full"></span>
+            <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition shrink-0" aria-label="Cerrar vista ampliada">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <h2 id="lightboxTitle" class="font-serif text-2xl font-bold text-pine mb-1"></h2>
+          <p id="lightboxPrice" class="text-xl font-bold text-berry mb-3"></p>
+          <p id="lightboxDescription" class="text-sm text-stone-600 leading-relaxed mb-5"></p>
+        </div>
+
+        <button type="button" id="lightboxAddBtn" class="w-full bg-pine hover:bg-pine-light text-white font-semibold py-3 px-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 active:scale-95">
+          <i class="fa-solid fa-cart-plus text-gold"></i>
+          <span>Añadir a mi pedido</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AÑADIR / EDITAR PRODUCTO (MODO GESTOR) -->
+  <div id="productEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs" onclick="if (event.target === this) closeProductEditorModal()">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-cardborder">
+      <div class="p-5 bg-pine text-white flex items-center justify-between">
+        <div>
+          <h2 id="editorModalHeading" class="font-serif text-xl font-bold">Añadir Producto Nuevo</h2>
+          <p class="text-xs text-stone-200 mt-0.5">Completa los datos y sube su foto desde tu galería.</p>
+        </div>
+        <button type="button" onclick="closeProductEditorModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="productEditorForm" onsubmit="saveProductFromModal(event)" class="p-5 overflow-y-auto space-y-4 bg-cream/50 flex-1">
+        <!-- Foto del producto -->
+        <div class="bg-white p-3.5 rounded-2xl border border-cardborder flex items-center gap-4">
+          <div id="modalPhotoPreviewBox" class="w-20 h-20 rounded-2xl bg-gold-soft border border-cardborder overflow-hidden flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-camera text-pine text-2xl"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-pine mb-1">Fotografía del producto</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="triggerModalPhotoSelect()" class="bg-pine hover:bg-pine-light text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-image text-gold"></i>
+                <span>Elegir foto de galería</span>
+              </button>
+              <button type="button" id="modalRemovePhotoBtn" onclick="clearModalPhoto()" class="hidden bg-red-50 hover:bg-red-100 text-berry text-xs font-semibold px-3 py-2 rounded-xl transition">
+                Quitar foto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nombre y Precio -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="fieldProductName" class="block text-xs font-bold text-pine mb-1">Título del producto *</label>
+            <input type="text" id="fieldProductName" required="" placeholder="Ej. Centro de mesa navideño" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-cardborder bg-white focus:outline-none focus:border-pine">
+          </div>
+          <div>
+            <label for="fieldProductPrice" class="block text-xs font-bold text-pine mb-1">Precio (€) *</label>
+            <input type="number" id="fieldProductPrice" required="" step="0.01" min="0" placeholder="12.00" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-cardborder bg-white focus:outline-none focus:border-pine">
+          </div>
+        </div>
+
+        <!-- Categoría existente o nueva -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fieldProductCategorySelect" class="block text-xs font-bold text-pine mb-1">Categoría *</label>
+            <select id="fieldProductCategorySelect" onchange="handleCategorySelectChange(this.value)" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-cardborder bg-white focus:outline-none focus:border-pine">
+              <!-- Opciones dinámicas -->
+            </select>
+          </div>
+          <div id="newCategoryWrapper" class="hidden">
+            <label for="fieldProductNewCategory" class="block text-xs font-bold text-berry mb-1">Nombre nueva categoría *</label>
+            <input type="text" id="fieldProductNewCategory" placeholder="Ej. Regalos Especiales" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-berry/50 bg-white focus:outline-none focus:border-berry">
+          </div>
+        </div>
+
+        <!-- Descripción -->
+        <div>
+          <label for="fieldProductDesc" class="block text-xs font-bold text-pine mb-1">Descripción breve *</label>
+          <textarea id="fieldProductDesc" rows="2" required="" placeholder="Describe materiales, medidas o qué incluye..." class="w-full text-sm px-3.5 py-2 rounded-xl border border-cardborder bg-white focus:outline-none focus:border-pine"></textarea>
+        </div>
+
+        <!-- Opciones: Etiqueta Novedad y Personalizable -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white p-3.5 rounded-2xl border border-cardborder">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="fieldProductNovedad" class="w-4 h-4 accent-berry rounded">
+            <span class="text-xs font-bold text-stone-700">Mostrar etiqueta <span class="text-berry">Novedad</span></span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="fieldProductPersonalizable" class="w-4 h-4 accent-pine rounded">
+            <span class="text-xs font-bold text-stone-700">Campo de texto personalizado (nombre)</span>
+          </label>
+        </div>
+
+        <!-- Variantes opcionales -->
+        <div class="bg-white p-3.5 rounded-2xl border border-cardborder space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-pine">Variantes / Opciones con precio propio (opcional)</span>
+            <button type="button" onclick="addVariantRowInModal()" class="text-xs font-bold bg-gold-soft hover:bg-amber-100 text-pine px-2.5 py-1 rounded-xl border border-cardborder">
+              + Añadir variante
+            </button>
+          </div>
+          <div id="variantLabelRow" class="hidden">
+            <input type="text" id="fieldVariantGroupLabel" placeholder="Título selector (ej. Formato, Color, Modelo)" class="w-full text-xs px-3 py-2 rounded-xl border border-cardborder bg-cream/60">
+          </div>
+          <div id="modalVariantsContainer" class="space-y-2">
+            <!-- Filas de variantes dinámicas -->
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeProductEditorModal()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-pine hover:bg-pine-light text-white shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-check text-gold"></i>
+            <span>Guardar Producto</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPORTACIÓN / RESPALDO MÓVIL -->
+  <div id="backupShareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs" onclick="if (event.target === this) closeBackupShareModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cardborder space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-pine text-gold flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div>
+            <h2 class="font-serif text-xl font-bold text-pine">Publicar Actualización en GitHub</h2>
+            <p id="exportSizeInfo" class="text-xs text-stone-500">Archivo: index.html (Modo Cliente limpio)</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeBackupShareModal()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-gold-soft/70 border border-gold/40 rounded-2xl p-4 text-xs text-stone-700 space-y-1.5">
+        <p class="font-bold text-pine">Para actualizar tu catálogo manteniendo siempre el mismo enlace:</p>
+        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+          <li>Guarda el archivo descargado llamado exactamente <strong>index.html</strong>.</li>
+          <li>Abre tu repositorio en <strong>github.com</strong>, pulsa <strong>Add file &gt; Upload files</strong>.</li>
+          <li>Sube este nuevo <strong>index.html</strong> encima del anterior y pulsa <strong>Commit changes</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" onclick="downloadUpdatedIndexHtml()" class="bg-berry hover:bg-berry-dark text-white font-bold text-xs py-3 px-3 rounded-2xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-download text-gold"></i>
+          <span>Descargar index.html</span>
+        </button>
+        <button type="button" onclick="shareIndexHtmlFile()" class="bg-pine hover:bg-pine-light text-white font-bold text-xs py-3 px-3 rounded-2xl transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-share-nodes text-gold"></i>
+          <span>Compartir Archivo</span>
+        </button>
+        <button type="button" onclick="copyFullIndexHtml()" class="bg-gold-soft hover:bg-amber-100 text-pine font-bold text-xs py-3 px-3 rounded-2xl border border-cardborder transition flex items-center justify-center gap-1.5">
+          <i class="fa-regular fa-copy text-berry"></i>
+          <span>Copiar Código HTML</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR ELIMINAR PRODUCTO O RESTAURAR -->
+  <div id="confirmActionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs" onclick="if (event.target === this) closeConfirmActionModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cardborder text-center">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-berry mx-auto flex items-center justify-center text-xl mb-3">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h2 id="confirmModalTitle" class="font-serif text-xl font-bold text-stone-800 mb-1.5">¿Confirmar acción?</h2>
+      <p id="confirmModalMessage" class="text-sm text-stone-600 mb-5">Esta acción modificará el catálogo local.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button type="button" onclick="closeConfirmActionModal()" class="flex-1 py-2.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-sm transition">
+          Cancelar
+        </button>
+        <button type="button" id="confirmModalAcceptBtn" class="flex-1 py-2.5 px-4 rounded-2xl bg-berry hover:bg-berry-dark text-white font-semibold text-sm transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL LATERAL DEL CARRITO / MI PEDIDO -->
+  <div id="cartDrawerOverlay" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs justify-end" onclick="if (event.target === this) toggleCart(false)">
+    <aside class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
+      <div class="p-5 bg-pine text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-bag-shopping text-gold text-lg"></i>
+          <div>
+            <h2 class="font-serif text-xl font-bold leading-tight">Mi Pedido</h2>
+            <p class="text-[11px] text-stone-300">WhatsApp directo: +34 614 359 338</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleCart(false)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" aria-label="Cerrar carrito">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3 bg-cream/60"></div>
+
+      <div class="p-5 bg-white border-t border-cardborder space-y-3.5">
+        <div class="grid grid-cols-1 gap-2">
+          <input type="text" id="customerNameInput" placeholder="Tu nombre (opcional)" class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-cardborder bg-cream/50 focus:outline-none focus:border-pine focus:bg-white">
+          <input type="text" id="customerNoteInput" placeholder="Notas del pedido (opcional): entrega, dedicatoria..." class="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-cardborder bg-cream/50 focus:outline-none focus:border-pine focus:bg-white">
+        </div>
+
+        <div class="pt-1 border-t border-stone-100 flex items-center justify-between text-base">
+          <span class="font-bold text-stone-800">Total estimado:</span>
+          <span id="cartTotalPrice" class="font-serif text-2xl font-bold text-berry">0,00 €</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" onclick="sendOrderWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold py-3 px-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-95">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Enviar pedido por WhatsApp (+34 614 359 338)</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyOrderSummary()" class="bg-gold-soft hover:bg-amber-100 text-pine font-semibold py-2.5 px-3 rounded-2xl border border-cardborder transition flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copiar resumen</span>
+            </button>
+            <button type="button" onclick="clearCart()" class="bg-stone-100 hover:bg-red-50 text-stone-600 hover:text-berry font-semibold py-2.5 px-3 rounded-2xl transition flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+              <i class="fa-regular fa-trash-can"></i>
+              <span>Vaciar lista</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-pine text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-full shadow-xl border border-gold/40 flex items-center gap-2 pointer-events-none transition-opacity duration-300 max-w-[90vw] opacity-0">
+    <i class="fa-solid fa-circle-check text-gold shrink-0"></i>
+    <span id="toastMessage" class="truncate">Modo Gestor desbloqueado</span>
+  </div>
+
+  <!-- SCRIPT PRINCIPAL DE LA APLICACIÓN -->
+  <script>
+    const WHATSAPP_NUMBER = '34614359338';
+    const LOCAL_DRAFT_KEY = 'catalogo_navidad_maestro_draft_v1';
+
+    let products = [];
+    let savedPhotos = {};
+    let isAdminMode = false;
+    let currentCategory = 'Todos';
+    let searchQuery = '';
+    const selectedVariants = {};
+    const customNames = {};
+    let cart = [];
+    let activeLightboxProduct = null;
+
+    // Variables de control del Modo Gestor
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    let pendingCardUploadSlotId = null;
+    let editingProductId = null;
+    let modalTempPhotoDataUrl = null;
+    let modalPhotoRemoved = false;
+
+    /**
+     * Genera ilustraciones vectoriales SVG limpias y temáticas para cada artículo sin foto subida
+     */
+    function getPlaceholderSvg(artKey, variantId) {
+      const uid = `${artKey || 'custom'}-${variantId || 'def'}-${Math.random().toString(36).slice(2, 6)}`;
+      const baseScene = `
+        <defs>
+          <radialGradient id="g-${uid}" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stop-color="#FFFDF9"/>
+            <stop offset="72%" stop-color="#F6EEDC"/>
+            <stop offset="100%" stop-color="#EADCC3"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#g-${uid})"/>
+        <ellipse cx="200" cy="242" rx="115" ry="12" fill="#D5C3A5" opacity="0.5"/>
+        <circle cx="62" cy="56" r="3" fill="#C59B27" opacity="0.6"/>
+        <circle cx="338" cy="64" r="3.5" fill="#C59B27" opacity="0.6"/>
+        <circle cx="322" cy="188" r="2.5" fill="#B8292F" opacity="0.45"/>
+      `;
+
+      switch (artKey) {
+        case 'servilletero-grinch':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <rect x="135" y="72" width="130" height="156" rx="8" fill="#FFFFFF" stroke="#E2D9C8" stroke-width="3"/>
+            <rect x="118" y="224" width="164" height="14" rx="6" fill="#22993B" stroke="#166B27" stroke-width="2"/>
+            <path d="M155 224 C148 186 168 162 200 162 C232 162 252 186 245 224" fill="none" stroke="#22993B" stroke-width="9" stroke-linecap="round"/>
+            <path d="M164 156 Q200 76 242 146 Q256 160 250 172" fill="none" stroke="#22993B" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="252" cy="176" r="10" fill="#22993B"/>
+            <path d="M182 186 L195 192 M218 186 L205 192" stroke="#166B27" stroke-width="4" stroke-linecap="round"/>
+            <path d="M176 204 Q200 218 224 204" fill="none" stroke="#166B27" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'servilletero-lazo':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <rect x="132" y="72" width="136" height="154" rx="8" fill="#FFFFFF" stroke="#E2D9C8" stroke-width="3"/>
+            <rect x="112" y="224" width="176" height="14" rx="6" fill="#B8292F" stroke="#911E23" stroke-width="2"/>
+            <path d="M200 178 C162 140 132 154 142 184 C150 206 182 194 200 182 Z" fill="#C92A30" stroke="#911E23" stroke-width="2.5"/>
+            <path d="M200 178 C238 140 268 154 258 184 C250 206 218 194 200 182 Z" fill="#C92A30" stroke="#911E23" stroke-width="2.5"/>
+            <path d="M192 186 L168 224 L184 224 L200 192 Z" fill="#B8292F"/>
+            <path d="M208 186 L232 224 L216 224 L200 192 Z" fill="#B8292F"/>
+            <rect x="189" y="169" width="22" height="22" rx="7" fill="#C59B27" stroke="#9A7616" stroke-width="2"/>
+          </svg>`;
+
+        case 'decoracion-servilletas':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(115,155)"><circle cx="0" cy="30" r="28" fill="none" stroke="#B8292F" stroke-width="8"/><polygon points="0,-36 8,-14 30,-14 12,0 18,20 0,8 -18,20 -12,0 -30,-14 -8,-14" fill="#B8292F"/></g>
+            <g transform="translate(200,145)"><circle cx="0" cy="36" r="32" fill="none" stroke="#C92E35" stroke-width="9"/><ellipse cx="0" cy="-12" rx="16" ry="20" fill="#B8292F"/><path d="M-8 -28 L-18 -48 M8 -28 L18 -48" stroke="#B8292F" stroke-width="4.5" stroke-linecap="round"/></g>
+            <g transform="translate(285,155)"><circle cx="0" cy="30" r="28" fill="none" stroke="#B8292F" stroke-width="8"/><rect x="-18" y="-26" width="36" height="30" rx="4" fill="#B8292F"/></g>
+          </svg>`;
+
+        case 'love-nacimiento': {
+          const isM2 = variantId === 'modelo-2';
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g fill="#C89F72" stroke="#9B7349" stroke-width="2">
+              <path d="M74 96 H98 V204 H134 V226 H74 Z"/>
+              <ellipse cx="176" cy="178" rx="40" ry="48" fill="none" stroke="#C89F72" stroke-width="16"/>
+              <path d="M224 140 H246 L262 198 L278 140 H300 L272 226 H250 Z"/>
+              <path d="M306 140 H344 V158 H324 V174 H340 V190 H324 V208 H346 V226 H306 Z"/>
+            </g>
+            <path d="M176 80 L182 102 L204 108 L182 114 L176 136 L170 114 L148 108 L170 102 Z" fill="#D8B083" stroke="#9B7349" stroke-width="2"/>
+            ${isM2
+              ? `<ellipse cx="284" cy="218" rx="16" ry="11" fill="#E6C7A1" stroke="#9B7349" stroke-width="2"/><circle cx="271" cy="210" r="7" fill="#D8B083" stroke="#9B7349" stroke-width="2"/>`
+              : `<rect x="48" y="190" width="16" height="32" rx="3" fill="#D8B083" stroke="#9B7349" stroke-width="2"/><polygon points="342,162 326,216 358,216" fill="#B98E60" stroke="#9B7349" stroke-width="1.5"/>`
+            }
+          </svg>`;
+        }
+
+        case 'escultura-jose-maria':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <ellipse cx="200" cy="232" rx="58" ry="12" fill="#B98E60" stroke="#8F673E" stroke-width="2"/>
+            <path d="M152 230 V88 C152 68 174 68 174 86" fill="none" stroke="#9B7349" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M160 230 C158 166 166 124 188 112 C204 112 212 148 210 230 Z" fill="#C99E70" stroke="#8F673E" stroke-width="2"/>
+            <circle cx="188" cy="94" r="15" fill="#D8B083" stroke="#8F673E" stroke-width="2"/>
+            <path d="M186 230 C186 170 198 136 218 130 C240 134 248 176 244 230 Z" fill="#D8B083" stroke="#8F673E" stroke-width="2"/>
+            <circle cx="216" cy="114" r="13" fill="#E3C198" stroke="#8F673E" stroke-width="2"/>
+          </svg>`;
+
+        case 'bandeja-virgen-maria': {
+          const isBeige = variantId === 'beige';
+          const cMain = isBeige ? '#CFA87E' : '#A985E2';
+          const cDark = isBeige ? '#9C754D' : '#7B57B8';
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <rect x="120" y="176" width="160" height="58" rx="24" fill="${cMain}" stroke="${cDark}" stroke-width="3"/>
+            <circle cx="200" cy="78" r="20" fill="#C59B27" stroke="#9B7614" stroke-width="2"/>
+            <path d="M172 196 C174 134 184 90 200 86 C216 90 226 134 228 196 Z" fill="${cMain}" stroke="${cDark}" stroke-width="2.5"/>
+            <path d="M185 196 C187 148 193 114 200 112 C207 114 213 148 215 196 Z" fill="#FFFFFF"/>
+            <circle cx="200" cy="98" r="10" fill="#FFFFFF"/>
+          </svg>`;
+        }
+
+        case 'casita-navidena':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <rect x="114" y="222" width="172" height="14" rx="6" fill="#FFFFFF" stroke="#D6CEC0" stroke-width="2.5"/>
+            <polygon points="134,142 200,82 266,142 266,222 134,222" fill="#C92A30" stroke="#911E23" stroke-width="2.5"/>
+            <path d="M120 148 L200 74 L280 148" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M200 134 C188 120 176 128 186 142 L200 154 L214 142 C224 128 212 120 200 134 Z" fill="#FAF6F0"/>
+            <rect x="185" y="176" width="30" height="46" rx="13" fill="#FAF6F0" stroke="#FFFFFF" stroke-width="2.5"/>
+          </svg>`;
+
+        case 'posavasos-navidenos':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <circle cx="200" cy="112" r="40" fill="#E84A1B" stroke="#B5320B" stroke-width="3"/>
+            <g transform="translate(132,150)"><circle r="36" fill="#E84A1B" stroke="#FFFFFF" stroke-width="3.5"/><path d="M0 -20 V20 M-20 0 H20 M-14 -14 L14 14 M14 -14 L-14 14" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/></g>
+            <g transform="translate(268,150)"><circle r="36" fill="#E84A1B" stroke="#FFFFFF" stroke-width="3.5"/><path d="M0 -20 V20 M-20 0 H20 M-14 -14 L14 14 M14 -14 L-14 14" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/></g>
+            <g transform="translate(166,204)"><circle r="36" fill="#E84A1B" stroke="#FFFFFF" stroke-width="3.5"/><polygon points="0,-18 5,-5 18,-5 8,4 11,16 0,9 -11,16 -8,4 -18,-5 -5,-5" fill="#FFFFFF"/></g>
+            <g transform="translate(234,204)"><circle r="36" fill="#E84A1B" stroke="#FFFFFF" stroke-width="3.5"/><circle r="14" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="5 4"/></g>
+          </svg>`;
+
+        case 'bandeja-dulces':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <circle cx="200" cy="152" r="88" fill="#32A84A" stroke="#1F7A32" stroke-width="4"/>
+            <circle cx="200" cy="152" r="58" fill="#C92A30" stroke="#911E23" stroke-width="3"/>
+            <line x1="200" y1="152" x2="200" y2="94" stroke="#911E23" stroke-width="3.5"/>
+            <line x1="200" y1="152" x2="150" y2="182" stroke="#911E23" stroke-width="3.5"/>
+            <line x1="200" y1="152" x2="250" y2="182" stroke="#911E23" stroke-width="3.5"/>
+            <path d="M200 222 L168 208 L176 236 Z M200 222 L232 208 L224 236 Z" fill="#D92B32"/>
+          </svg>`;
+
+        case 'trineo-porta-vinos':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(205,132) rotate(-35)">
+              <rect x="-24" y="-54" width="48" height="114" rx="13" fill="#1E2923"/>
+              <rect x="-9" y="-100" width="18" height="52" rx="4" fill="#1E2923"/>
+              <rect x="-18" y="-20" width="36" height="40" rx="3" fill="#FAF6F0"/>
+            </g>
+            <path d="M132 156 C158 152 186 182 224 182 C252 182 268 164 286 162 L270 210 H150 Z" fill="#1C1C1C" stroke="#B8292F" stroke-width="3.5"/>
+            <path d="M118 226 H290 C306 226 310 210 296 208" fill="none" stroke="#C92A30" stroke-width="6.5" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'jack-navideno':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <ellipse cx="200" cy="238" rx="42" ry="9" fill="#E6E2DA" stroke="#BEB6A8" stroke-width="2"/>
+            <line x1="191" y1="164" x2="188" y2="234" stroke="#1A1A1A" stroke-width="5.5"/>
+            <line x1="209" y1="164" x2="212" y2="234" stroke="#1A1A1A" stroke-width="5.5"/>
+            <path d="M178 106 L222 106 L230 168 L170 168 Z" fill="#C92A30"/>
+            <line x1="200" y1="106" x2="200" y2="168" stroke="#FFFFFF" stroke-width="5.5"/>
+            <circle cx="200" cy="80" r="20" fill="#FFFFFF" stroke="#D8D2C7" stroke-width="2"/>
+            <circle cx="193" cy="77" r="4.5" fill="#1A1A1A"/>
+            <circle cx="207" cy="77" r="4.5" fill="#1A1A1A"/>
+            <path d="M180 66 Q200 36 222 66 Z" fill="#C92A30"/>
+          </svg>`;
+
+        case 'servilletero-reno':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <polygon points="200,62 112,218 288,218" fill="#FFFFFF" stroke="#E2D9C8" stroke-width="3"/>
+            <rect x="114" y="216" width="172" height="15" rx="6" fill="#1B4332"/>
+            <rect x="174" y="152" width="50" height="28" rx="10" fill="#D62828"/>
+            <rect x="178" y="176" width="7" height="40" rx="3" fill="#D62828"/>
+            <rect x="212" y="176" width="7" height="40" rx="3" fill="#D62828"/>
+            <circle cx="176" cy="132" r="14" fill="#D62828"/>
+            <path d="M172 118 L160 92 M182 118 L194 92" stroke="#D62828" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`;
+
+        case 'pack-4-figuras':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(94,180)"><ellipse cx="0" cy="14" rx="20" ry="26" fill="#D93829"/><polygon points="0,-42 -20,2 20,2" fill="#D93829"/></g>
+            <g transform="translate(164,180)"><ellipse cx="0" cy="14" rx="20" ry="26" fill="#238C56"/><polygon points="0,-42 -20,2 20,2" fill="#238C56"/></g>
+            <g transform="translate(236,180)"><rect x="-16" y="-4" width="32" height="42" rx="12" fill="#8C583A"/><circle cx="0" cy="-14" r="14" fill="#8C583A"/></g>
+            <g transform="translate(306,180)"><rect x="-15" y="-10" width="30" height="50" rx="8" fill="#49C46C"/><rect x="-13" y="-38" width="26" height="20" rx="4" fill="#38A858"/></g>
+          </svg>`;
+
+        case 'plato-para-santa':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <circle cx="200" cy="150" r="88" fill="#1C1C1C" stroke="#C92A30" stroke-width="7"/>
+            <text x="200" y="98" text-anchor="middle" font-family="Playfair Display, serif" font-weight="700" font-size="14" fill="#C92A30">SNACKS FOR SANTA</text>
+            <circle cx="156" cy="162" r="22" fill="none" stroke="#C92A30" stroke-width="2.5"/>
+            <circle cx="200" cy="190" r="22" fill="none" stroke="#C92A30" stroke-width="2.5"/>
+            <circle cx="244" cy="162" r="22" fill="none" stroke="#C92A30" stroke-width="2.5"/>
+          </svg>`;
+
+        case 'pack-esferas-pokemon':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(142,114)"><line x1="0" y1="-44" x2="0" y2="-26" stroke="#3BB554" stroke-width="3"/><circle r="25" fill="#3BB554"/></g>
+            <g transform="translate(258,114)"><line x1="0" y1="-44" x2="0" y2="-26" stroke="#9C6944" stroke-width="3"/><circle r="25" fill="#9C6944"/></g>
+            <g transform="translate(154,196)"><line x1="0" y1="-44" x2="0" y2="-26" stroke="#F4C724" stroke-width="3"/><circle r="25" fill="#F4C724"/><ellipse cx="-18" cy="-24" rx="5" ry="18" transform="rotate(-28 -18 -24)" fill="#F4C724"/><ellipse cx="18" cy="-24" rx="5" ry="18" transform="rotate(28 18 -24)" fill="#F4C724"/></g>
+            <g transform="translate(246,196)"><line x1="0" y1="-44" x2="0" y2="-26" stroke="#246BCE" stroke-width="3"/><circle r="25" fill="#246BCE"/></g>
+          </svg>`;
+
+        case 'esferas-personalizadas':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(136,162)"><circle r="40" fill="#239649" stroke="#FFFFFF" stroke-width="4.5"/><rect x="-38" y="-11" width="76" height="22" rx="4" fill="#C92A30"/><text x="0" y="4" text-anchor="middle" font-weight="800" font-size="12" fill="#FFFFFF">KEISY</text></g>
+            <g transform="translate(200,130)"><circle r="38" fill="#C92A30" stroke="#FFFFFF" stroke-width="4.5"/><rect x="-34" y="7" width="68" height="18" rx="4" fill="#239649"/><text x="0" y="20" text-anchor="middle" font-weight="800" font-size="11" fill="#FFFFFF">LIAM</text></g>
+            <g transform="translate(264,162)"><circle r="40" fill="#FAF6F0" stroke="#FFFFFF" stroke-width="4.5"/><rect x="-38" y="-11" width="76" height="22" rx="4" fill="#C92A30"/><text x="0" y="4" text-anchor="middle" font-weight="800" font-size="11" fill="#FFFFFF">NOMBRE</text></g>
+          </svg>`;
+
+        case 'nacimiento-con-vela':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <ellipse cx="200" cy="216" rx="82" ry="20" fill="#A8683C" stroke="#7A4825" stroke-width="2.5"/>
+            <path d="M146 208 C144 162 156 134 174 132 C192 134 198 162 196 208 Z" fill="#FFFFFF" stroke="#DFD6C7" stroke-width="2"/>
+            <polygon points="232,92 204,144 260,144" fill="#239B56"/>
+            <polygon points="232,122 198,196 266,196" fill="#196F3D"/>
+            <ellipse cx="195" cy="210" rx="20" ry="8" fill="#C97343"/>
+            <path d="M195 186 Q200 195 195 202 Q190 195 195 186 Z" fill="#FFB703"/>
+          </svg>`;
+
+        case 'pack-9-esferas-hp':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(122,155)"><circle r="38" fill="none" stroke="#1E1E1E" stroke-width="5.5"/><polygon points="0,-20 -20,16 20,16" fill="#D4A62A"/></g>
+            <g transform="translate(200,138)"><circle r="40" fill="none" stroke="#1E1E1E" stroke-width="5.5"/><text x="0" y="9" text-anchor="middle" font-family="Playfair Display, serif" font-weight="800" font-size="26" fill="#D4A62A">HP</text></g>
+            <g transform="translate(278,155)"><circle r="38" fill="none" stroke="#1E1E1E" stroke-width="5.5"/><text x="0" y="7" text-anchor="middle" font-family="Playfair Display, serif" font-weight="800" font-size="20" fill="#D4A62A">9 ¾</text></g>
+          </svg>`;
+
+        case 'portavelas-snowman':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <ellipse cx="200" cy="232" rx="32" ry="7" fill="#C92A30"/>
+            <circle cx="200" cy="206" r="22" fill="#FFFFFF" stroke="#DED6C8" stroke-width="2"/>
+            <circle cx="200" cy="168" r="18" fill="#FFFFFF" stroke="#DED6C8" stroke-width="2"/>
+            <rect x="185" y="182" width="30" height="7" rx="3.5" fill="#C92A30"/>
+            <path d="M183 192 L176 140 M217 192 L224 140" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+            <rect x="174" y="130" width="52" height="9" rx="4" fill="#FFFFFF" stroke="#DED6C8" stroke-width="2"/>
+            <rect x="182" y="114" width="36" height="16" rx="3" fill="#C97343"/>
+            <path d="M200 95 Q205 105 200 112 Q195 105 200 95 Z" fill="#FFB703"/>
+          </svg>`;
+
+        case 'betty-boop-jazz':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <ellipse cx="166" cy="238" rx="18" ry="5" fill="#8C8C8C"/>
+            <line x1="166" y1="126" x2="166" y2="238" stroke="#8C8C8C" stroke-width="4"/>
+            <rect x="158" y="106" width="16" height="22" rx="7" fill="#A6A6A6"/>
+            <path d="M196 146 L230 146 L238 194 L188 194 Z" fill="#D62828"/>
+            <line x1="204" y1="194" x2="196" y2="236" stroke="#E8D3C0" stroke-width="5.5"/>
+            <line x1="222" y1="194" x2="230" y2="236" stroke="#E8D3C0" stroke-width="5.5"/>
+            <circle cx="213" cy="112" r="22" fill="#1A1A1A"/>
+            <circle cx="213" cy="116" r="17" fill="#F2DFCE"/>
+            <circle cx="213" cy="125" r="3" fill="#D62828"/>
+          </svg>`;
+
+        case 'soporte-vino-grinch':
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <g transform="translate(216,134) rotate(-32)">
+              <rect x="-25" y="-56" width="50" height="118" rx="14" fill="#1B3022"/>
+              <rect x="-9" y="-106" width="18" height="54" rx="4" fill="#1B3022"/>
+              <rect x="-18" y="-22" width="36" height="40" rx="4" fill="#FAF6F0"/>
+            </g>
+            <rect x="114" y="224" width="178" height="14" rx="7" fill="#1F8A38" stroke="#145E25" stroke-width="2"/>
+            <path d="M134 224 C138 178 166 172 204 178 C240 184 264 172 276 152 L284 224 Z" fill="#26A644" stroke="#145E25" stroke-width="2"/>
+            <circle cx="152" cy="162" r="22" fill="#2CC14E" stroke="#145E25" stroke-width="2"/>
+            <path d="M134 148 Q152 114 174 142" fill="#C92A30"/>
+            <rect x="130" y="144" width="44" height="7" rx="3.5" fill="#FFFFFF"/>
+          </svg>`;
+
+        default:
+          return `<svg viewBox="0 0 400 300" class="w-full h-full">${baseScene}
+            <rect x="148" y="128" width="104" height="90" rx="10" fill="#B8292F" stroke="#911E23" stroke-width="2.5"/>
+            <rect x="142" y="114" width="116" height="20" rx="6" fill="#C92A30" stroke="#911E23" stroke-width="2.5"/>
+            <rect x="192" y="114" width="16" height="104" fill="#C59B27"/>
+            <rect x="148" y="164" width="104" height="14" fill="#C59B27"/>
+            <path d="M200 114 C178 86 164 102 184 114 C216 114 236 102 222 86 C210 96 200 114 200 114 Z" fill="#C59B27"/>
+          </svg>`;
+      }
+    }
+
+    /**
+     * Inicializa el estado desde el JSON incrustado y aplica borrador local si existe
+     */
+    function initCatalogState() {
+      let embedded = { products: [], photos: {} };
+      try {
+        const scriptEl = document.getElementById('embedded-catalog-state');
+        if (scriptEl && scriptEl.textContent.trim()) {
+          embedded = JSON.parse(scriptEl.textContent);
+        }
+      } catch (e) {
+        console.warn('Error leyendo estado incrustado:', e);
+      }
+
+      products = Array.isArray(embedded.products) ? embedded.products : [];
+      savedPhotos = embedded.photos && typeof embedded.photos === 'object'
+        ? Object.assign({}, embedded.photos)
+        : {};
+
+      // Comprobar borrador local guardado en el navegador del gestor
+      try {
+        const localRaw = localStorage.getItem(LOCAL_DRAFT_KEY);
+        if (localRaw) {
+          const localDraft = JSON.parse(localRaw);
+          if (localDraft && Array.isArray(localDraft.products) && localDraft.products.length > 0) {
+            products = localDraft.products;
+          }
+          if (localDraft && localDraft.photos && typeof localDraft.photos === 'object') {
+            savedPhotos = Object.assign(savedPhotos, localDraft.photos);
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo cargar borrador local:', e);
+      }
+
+      // Inicializar variantes y campos de texto por defecto
+      products.forEach(p => {
+        if (p.variants && p.variants.length > 0 && !selectedVariants[p.id]) {
+          selectedVariants[p.id] = p.variants[0].id;
+        }
+        if (p.personalizable && typeof customNames[p.id] !== 'string') {
+          customNames[p.id] = '';
+        }
+      });
+
+      // Comprobar si la URL trae ?admin=1
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('admin') === '1') {
+          isAdminMode = true;
+        }
+      } catch (e) {}
+    }
+
+    function saveDraftToLocalStorage() {
+      try {
+        localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({
+          products,
+          photos: savedPhotos
+        }));
+      } catch (e) {
+        showToast('Aviso: espacio local lleno. Descarga ya tu index.html actualizado.');
+      }
+      updateAdminStatsUI();
+    }
+
+    /**
+     * Activación secreta del Modo Gestor mediante 5 toques rápidos en el título (< 2,5 segundos)
+     */
+    function handleSecretTitleTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        if (!isAdminMode) {
+          enterAdminMode();
+        } else {
+          showToast('El Modo Gestor ya está activo');
+        }
+        return;
+      }
+
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2500);
+    }
+
+    function enterAdminMode() {
+      isAdminMode = true;
+      updateAdminBarVisibility();
+      renderProducts();
+      showToast('Modo Gestor desbloqueado');
+    }
+
+    function exitAdminMode() {
+      isAdminMode = false;
+      updateAdminBarVisibility();
+      renderProducts();
+      showToast('Vista Cliente activada');
+    }
+
+    function updateAdminBarVisibility() {
+      const bar = document.getElementById('adminManagerBar');
+      if (!bar) return;
+      if (isAdminMode) {
+        bar.classList.remove('hidden');
+        updateAdminStatsUI();
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function updateAdminStatsUI() {
+      const badge = document.getElementById('adminStatsBadge');
+      if (!badge) return;
+      const photoCount = Object.keys(savedPhotos).filter(k => Boolean(savedPhotos[k])).length;
+      badge.textContent = `${products.length} productos · ${photoCount} ${photoCount === 1 ? 'foto cargada' : 'fotos cargadas'}`;
+    }
+
+    function formatEuro(amount) {
+      return Number(amount || 0).toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getActiveVariant(product) {
+      if (!product.variants || product.variants.length === 0) return null;
+      const chosenId = selectedVariants[product.id];
+      return product.variants.find(v => v.id === chosenId) || product.variants[0];
+    }
+
+    function getActiveSlotId(product) {
+      const activeVar = getActiveVariant(product);
+      if (activeVar && activeVar.slotId) return activeVar.slotId;
+      if (product.photoSlots && product.photoSlots.length > 0) return product.photoSlots[0].slotId;
+      return product.id;
+    }
+
+    /**
+     * Renderiza las pestañas de categorías dinámicamente
+     */
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryFilters');
+      const uniqueCats = Array.from(new Set(products.map(p => p.category).filter(Boolean)));
+      const allTabs = ['Todos', ...uniqueCats];
+
+      if (!allTabs.includes(currentCategory)) {
+        currentCategory = 'Todos';
+      }
+
+      container.innerHTML = allTabs.map(cat => {
+        const isSelected = currentCategory === cat;
+        const label = cat === 'Todos' ? `Todos (${products.length})` : cat;
+        return `
+          <button
+            type="button"
+            onclick="setCategory('${escapeHtml(cat)}')"
+            class="whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition ${
+              isSelected
+                ? 'bg-pine text-white shadow-xs'
+                : 'bg-white text-stone-700 hover:bg-gold-soft border border-cardborder'
+            }"
+          >
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Renderiza la cuadrícula de productos (en Modo Cliente o Modo Gestor)
+     */
+    function renderProducts() {
+      renderCategoryTabs();
+
+      const grid = document.getElementById('productsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const counter = document.getElementById('resultsCounter');
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchesCat = currentCategory === 'Todos' || p.category === currentCategory;
+        const matchesSearch =
+          !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      counter.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? 'producto' : 'productos'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(product => {
+        const activeVar = getActiveVariant(product);
+        const displayPrice = activeVar ? activeVar.price : product.price;
+        const variantId = activeVar ? activeVar.id : null;
+        const activeSlotId = getActiveSlotId(product);
+        const photoUrl = savedPhotos[activeSlotId] || null;
+        const globalIndex = products.findIndex(item => item.id === product.id);
+
+        // Bloque superior de fotografía o ilustración SVG
+        let mediaHtml = '';
+        if (photoUrl) {
+          mediaHtml = `
+            <div
+              class="relative aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer group border-b border-cardborder/60"
+              onclick="openLightbox('${product.id}')"
+            >
+              <img
+                src="${photoUrl}"
+                alt="${escapeHtml(product.name)}"
+                class="product-img w-full h-full object-cover"
+              />
+              <span class="absolute top-3 left-3 bg-white/95 text-pine text-[11px] font-bold px-3 py-1 rounded-full shadow-2xs z-10">
+                ${escapeHtml(product.category)}
+              </span>
+              ${product.novedad ? `
+                <span class="absolute top-3 right-3 bg-berry text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-10">
+                  <i class="fa-solid fa-sparkles text-[9px] text-gold"></i> Novedad
+                </span>
+              ` : ''}
+              ${isAdminMode ? `
+                <button
+                  type="button"
+                  onclick="triggerCardPhotoUpload('${activeSlotId}', event)"
+                  class="absolute bottom-3 right-3 bg-pine/95 hover:bg-pine text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 z-10 border border-gold/50"
+                >
+                  <i class="fa-solid fa-camera text-gold"></i>
+                  <span>Cambiar foto</span>
+                </button>
+              ` : `
+                <button
+                  type="button"
+                  onclick="openLightbox('${product.id}', event)"
+                  class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white opacity-90 sm:opacity-0 group-hover:opacity-100 transition flex items-center justify-center z-10"
+                  aria-label="Ampliar ${escapeHtml(product.name)}"
+                >
+                  <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+              `}
+            </div>
+          `;
+        } else {
+          const svgArt = getPlaceholderSvg(product.artKey, variantId);
+          mediaHtml = `
+            <div
+              onclick="${isAdminMode ? `triggerCardPhotoUpload('${activeSlotId}', event)` : `openLightbox('${product.id}')`}"
+              class="relative aspect-[4/3] placeholder-slot-bg border-b border-cardborder overflow-hidden cursor-pointer group"
+            >
+              ${svgArt}
+              <span class="absolute top-3 left-3 bg-white/95 text-pine text-[11px] font-bold px-3 py-1 rounded-full shadow-2xs z-10">
+                ${escapeHtml(product.category)}
+              </span>
+              ${product.novedad ? `
+                <span class="absolute top-3 right-3 bg-berry text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 z-10">
+                  <i class="fa-solid fa-sparkles text-[9px] text-gold"></i> Novedad
+                </span>
+              ` : ''}
+              ${isAdminMode ? `
+                <div class="absolute inset-x-0 bottom-3 flex justify-center z-10 px-3">
+                  <span class="inline-flex items-center gap-1.5 bg-pine/95 group-hover:bg-pine text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md border border-gold/50 transition">
+                    <i class="fa-solid fa-camera text-gold"></i>
+                    <span>Subir foto desde galería</span>
+                  </span>
+                </div>
+              ` : `
+                <button
+                  type="button"
+                  onclick="openLightbox('${product.id}', event)"
+                  class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-pine/80 text-white opacity-90 sm:opacity-0 group-hover:opacity-100 transition flex items-center justify-center z-10"
+                  aria-label="Ampliar ${escapeHtml(product.name)}"
+                >
+                  <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                </button>
+              `}
+            </div>
+          `;
+        }
+
+        // Selector de variantes
+        let variantsHtml = '';
+        if (product.variants && product.variants.length > 0) {
+          variantsHtml = `
+            <div class="mt-3 pt-3 border-t border-stone-100">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+                ${escapeHtml(product.variantLabel || 'Opción')}:
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                ${product.variants.map(v => {
+                  const isSelected = activeVar && activeVar.id === v.id;
+                  const dotHtml = v.dot
+                    ? `<span class="w-3 h-3 rounded-full border border-black/15 inline-block mr-1.5" style="background-color:${v.dot}"></span>`
+                    : '';
+                  return `
+                    <button
+                      type="button"
+                      onclick="selectProductVariant('${product.id}', '${v.id}')"
+                      class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border transition flex items-center ${
+                        isSelected
+                          ? 'bg-pine text-white border-pine shadow-2xs'
+                          : 'bg-cream text-stone-700 border-cardborder hover:border-pine/50'
+                      }"
+                    >
+                      ${dotHtml}${escapeHtml(v.label)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Campo de texto personalizado (ej. Esferas personalizadas)
+        let customFieldHtml = '';
+        if (product.personalizable) {
+          const currentVal = escapeHtml(customNames[product.id] || '');
+          customFieldHtml = `
+            <div class="mt-3 pt-3 border-t border-stone-100">
+              <label for="custom-input-${product.id}" class="block text-[11px] font-bold uppercase tracking-wider text-pine mb-1">
+                <i class="fa-solid fa-pen-nib text-gold mr-1"></i>Nombre para personalizar:
+              </label>
+              <input
+                type="text"
+                id="custom-input-${product.id}"
+                maxlength="25"
+                value="${currentVal}"
+                placeholder="Escribe el nombre (ej. María)..."
+                oninput="updateCustomName('${product.id}', this.value)"
+                class="w-full text-xs px-3 py-2 rounded-xl border border-gold/60 bg-cream/60 text-stone-800 placeholder-stone-400 focus:outline-none focus:border-pine focus:bg-white transition"
+              />
+            </div>
+          `;
+        }
+
+        // Barra de controles de gestión en la tarjeta (solo si isAdminMode === true)
+        let adminCardControlsHtml = '';
+        if (isAdminMode) {
+          adminCardControlsHtml = `
+            <div class="mt-3 pt-2.5 border-t border-dashed border-gold/60 flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  onclick="moveProductOrder('${product.id}', -1)"
+                  ${globalIndex === 0 ? 'disabled' : ''}
+                  class="w-8 h-8 rounded-xl bg-cream hover:bg-gold-soft text-pine disabled:opacity-35 border border-cardborder flex items-center justify-center text-xs"
+                  title="Subir posición"
+                >
+                  <i class="fa-solid fa-arrow-up"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="moveProductOrder('${product.id}', 1)"
+                  ${globalIndex === products.length - 1 ? 'disabled' : ''}
+                  class="w-8 h-8 rounded-xl bg-cream hover:bg-gold-soft text-pine disabled:opacity-35 border border-cardborder flex items-center justify-center text-xs"
+                  title="Bajar posición"
+                >
+                  <i class="fa-solid fa-arrow-down"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="openProductEditorModal('${product.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-gold-soft hover:bg-amber-100 text-pine font-bold text-xs border border-cardborder flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-pen"></i>
+                  <span>Editar</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="askDeleteProduct('${product.id}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-berry font-bold text-xs border border-red-200 flex items-center gap-1"
+                  title="Eliminar producto"
+                >
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="product-card bg-white rounded-3xl border border-cardborder shadow-xs hover:shadow-lg overflow-hidden flex flex-col">
+            ${mediaHtml}
+
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <h2
+                    onclick="openLightbox('${product.id}')"
+                    class="font-serif text-lg font-bold text-pine leading-snug cursor-pointer hover:text-berry transition"
+                  >
+                    ${escapeHtml(product.name)}
+                  </h2>
+                  <span class="font-bold text-lg text-berry whitespace-nowrap">
+                    ${formatEuro(displayPrice)}
+                  </span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  ${escapeHtml(product.description)}
+                </p>
+
+                ${variantsHtml}
+                ${customFieldHtml}
+                ${adminCardControlsHtml}
+              </div>
+
+              <div class="mt-5 pt-3 border-t border-stone-100 flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="openLightbox('${product.id}')"
+                  class="px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-stone-600 bg-cream hover:bg-gold-soft border border-cardborder transition"
+                >
+                  Ampliar
+                </button>
+                <button
+                  type="button"
+                  onclick="addToCart('${product.id}')"
+                  class="flex-1 bg-pine hover:bg-pine-light text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-2xl shadow-2xs transition flex items-center justify-center gap-2 active:scale-95"
+                >
+                  <i class="fa-solid fa-cart-plus text-gold"></i>
+                  <span>Añadir al pedido</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectProductVariant(productId, variantId) {
+      selectedVariants[productId] = variantId;
+      renderProducts();
+    }
+
+    function updateCustomName(productId, val) {
+      customNames[productId] = val;
+    }
+
+    function setCategory(category) {
+      currentCategory = category;
+      renderProducts();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderProducts();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      handleSearch('');
+    }
+
+    function resetFilters() {
+      clearSearch();
+      setCategory('Todos');
+    }
+
+    /**
+     * Compresión automática de imagen mediante Canvas (máx. 700px de ancho, JPEG 0.78)
+     */
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Error leyendo archivo'));
+        reader.onload = e => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagen no válida'));
+          img.onload = () => {
+            const MAX_WIDTH = 700;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Subida rápida de fotografía desde cada tarjeta
+     */
+    function triggerCardPhotoUpload(slotId, event) {
+      if (event) event.stopPropagation();
+      pendingCardUploadSlotId = slotId;
+      const input = document.getElementById('cardPhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleCardPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !pendingCardUploadSlotId) return;
+
+      try {
+        const dataUrl = await compressImageFile(file);
+        savedPhotos[pendingCardUploadSlotId] = dataUrl;
+        saveDraftToLocalStorage();
+        renderProducts();
+        showToast('Fotografía guardada y optimizada');
+      } catch (err) {
+        showToast('No se pudo procesar la foto seleccionada');
+      } finally {
+        pendingCardUploadSlotId = null;
+      }
+    }
+
+    /**
+     * Reordenar posición de productos
+     */
+    function moveProductOrder(productId, direction) {
+      const idx = products.findIndex(p => p.id === productId);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= products.length) return;
+
+      const temp = products[idx];
+      products[idx] = products[targetIdx];
+      products[targetIdx] = temp;
+
+      saveDraftToLocalStorage();
+      renderProducts();
+    }
+
+    /**
+     * Modal completo para Añadir o Editar un producto
+     */
+    function openProductEditorModal(productId) {
+      editingProductId = productId;
+      modalTempPhotoDataUrl = null;
+      modalPhotoRemoved = false;
+
+      const heading = document.getElementById('editorModalHeading');
+      const nameInput = document.getElementById('fieldProductName');
+      const priceInput = document.getElementById('fieldProductPrice');
+      const catSelect = document.getElementById('fieldProductCategorySelect');
+      const newCatWrap = document.getElementById('newCategoryWrapper');
+      const newCatInput = document.getElementById('fieldProductNewCategory');
+      const descInput = document.getElementById('fieldProductDesc');
+      const novedadCheck = document.getElementById('fieldProductNovedad');
+      const customCheck = document.getElementById('fieldProductPersonalizable');
+      const varGroupInput = document.getElementById('fieldVariantGroupLabel');
+      const varsContainer = document.getElementById('modalVariantsContainer');
+
+      // Poblar selector de categorías
+      const baseCats = [
+        'Mesa y Servilletas',
+        'Nacimientos y Esculturas',
+        'Bandejas y Mesa',
+        'Decoración y Figuras',
+        'Esferas y Adornos'
+      ];
+      const existingCats = Array.from(new Set([...baseCats, ...products.map(p => p.category).filter(Boolean)]));
+      catSelect.innerHTML =
+        existingCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+        `<option value="__NEW__">+ Crear nueva categoría...</option>`;
+
+      newCatWrap.classList.add('hidden');
+      newCatInput.value = '';
+      varsContainer.innerHTML = '';
+
+      if (productId) {
+        const prod = products.find(p => p.id === productId);
+        if (!prod) return;
+
+        heading.textContent = 'Editar Producto';
+        nameInput.value = prod.name;
+        priceInput.value = prod.price.toFixed(2);
+        catSelect.value = prod.category;
+        descInput.value = prod.description;
+        novedadCheck.checked = Boolean(prod.novedad);
+        customCheck.checked = Boolean(prod.personalizable);
+        varGroupInput.value = prod.variantLabel || '';
+
+        const slotId = getActiveSlotId(prod);
+        const existingPhoto = savedPhotos[slotId] || null;
+        updateModalPhotoPreview(existingPhoto);
+
+        if (prod.variants && prod.variants.length > 0) {
+          document.getElementById('variantLabelRow').classList.remove('hidden');
+          prod.variants.forEach(v => {
+            addVariantRowInModal(v.label, v.price, v.id, v.slotId, v.dot || '');
+          });
+        } else {
+          document.getElementById('variantLabelRow').classList.add('hidden');
+        }
+      } else {
+        heading.textContent = 'Añadir Producto Nuevo';
+        nameInput.value = '';
+        priceInput.value = '';
+        catSelect.value = existingCats[0];
+        descInput.value = '';
+        novedadCheck.checked = true;
+        customCheck.checked = false;
+        varGroupInput.value = '';
+        document.getElementById('variantLabelRow').classList.add('hidden');
+        updateModalPhotoPreview(null);
+      }
+
+      const modal = document.getElementById('productEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductEditorModal() {
+      const modal = document.getElementById('productEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      editingProductId = null;
+    }
+
+    function handleCategorySelectChange(val) {
+      const wrap = document.getElementById('newCategoryWrapper');
+      const input = document.getElementById('fieldProductNewCategory');
+      if (val === '__NEW__') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+        input.focus();
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+      }
+    }
+
+    function triggerModalPhotoSelect() {
+      const input = document.getElementById('modalPhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleModalPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        modalTempPhotoDataUrl = await compressImageFile(file);
+        modalPhotoRemoved = false;
+        updateModalPhotoPreview(modalTempPhotoDataUrl);
+      } catch (err) {
+        showToast('No se pudo cargar la fotografía');
+      }
+    }
+
+    function clearModalPhoto() {
+      modalTempPhotoDataUrl = null;
+      modalPhotoRemoved = true;
+      updateModalPhotoPreview(null);
+    }
+
+    function updateModalPhotoPreview(dataUrl) {
+      const box = document.getElementById('modalPhotoPreviewBox');
+      const removeBtn = document.getElementById('modalRemovePhotoBtn');
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" alt="Vista previa" class="w-full h-full object-cover" />`;
+        removeBtn.classList.remove('hidden');
+      } else {
+        box.innerHTML = `<i class="fa-solid fa-camera text-pine text-2xl"></i>`;
+        removeBtn.classList.add('hidden');
+      }
+    }
+
+    function addVariantRowInModal(label = '', price = '', varId = '', slotId = '', dot = '') {
+      document.getElementById('variantLabelRow').classList.remove('hidden');
+      const container = document.getElementById('modalVariantsContainer');
+      const row = document.createElement('div');
+      row.className = 'variant-edit-row flex items-center gap-2';
+      row.dataset.varId = varId || ('var_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+      row.dataset.slotId = slotId || '';
+      row.dataset.dot = dot || '';
+
+      row.innerHTML = `
+        <input
+          type="text"
+          placeholder="Nombre variante (ej. Pack 6)"
+          value="${escapeHtml(label)}"
+          class="var-label-input flex-1 text-xs px-3 py-2 rounded-xl border border-cardborder bg-cream/50"
+        />
+        <input
+          type="number"
+          step="0.01"
+          min="0"
+          placeholder="Precio €"
+          value="${price !== '' ? Number(price).toFixed(2) : ''}"
+          class="var-price-input w-24 text-xs px-2.5 py-2 rounded-xl border border-cardborder bg-cream/50"
+        />
+        <button
+          type="button"
+          onclick="this.parentElement.remove()"
+          class="w-8 h-8 rounded-xl bg-red-50 text-berry hover:bg-red-100 flex items-center justify-center shrink-0"
+          title="Quitar variante"
+        >
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveProductFromModal(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('fieldProductName').value.trim();
+      const basePrice = parseFloat(document.getElementById('fieldProductPrice').value);
+      const catSelectVal = document.getElementById('fieldProductCategorySelect').value;
+      const newCatVal = document.getElementById('fieldProductNewCategory').value.trim();
+      const category = catSelectVal === '__NEW__' ? newCatVal : catSelectVal;
+      const description = document.getElementById('fieldProductDesc').value.trim();
+      const novedad = document.getElementById('fieldProductNovedad').checked;
+      const personalizable = document.getElementById('fieldProductPersonalizable').checked;
+      const variantLabel = document.getElementById('fieldVariantGroupLabel').value.trim() || 'Opción';
+
+      if (!name || isNaN(basePrice) || !category || !description) {
+        showToast('Revisa los campos obligatorios');
+        return;
+      }
+
+      const prodId = editingProductId || ('prod_' + Date.now());
+      const existingProd = editingProductId ? products.find(p => p.id === editingProductId) : null;
+      const defaultSlotId = existingProd && existingProd.photoSlots && existingProd.photoSlots[0]
+        ? existingProd.photoSlots[0].slotId
+        : prodId;
+
+      // Recoger variantes si las hay
+      const variantRows = Array.from(document.querySelectorAll('#modalVariantsContainer .variant-edit-row'));
+      const variants = [];
+      variantRows.forEach(row => {
+        const vLabel = row.querySelector('.var-label-input').value.trim();
+        const vPrice = parseFloat(row.querySelector('.var-price-input').value);
+        if (vLabel && !isNaN(vPrice)) {
+          const obj = {
+            id: row.dataset.varId,
+            label: vLabel,
+            price: vPrice,
+            slotId: row.dataset.slotId || defaultSlotId
+          };
+          if (row.dataset.dot) obj.dot = row.dataset.dot;
+          variants.push(obj);
+        }
+      });
+
+      const updatedProduct = {
+        id: prodId,
+        name,
+        price: basePrice,
+        category,
+        description,
+        artKey: existingProd ? existingProd.artKey : 'custom-gift',
+        novedad,
+        personalizable,
+        photoSlots: existingProd && existingProd.photoSlots
+          ? existingProd.photoSlots
+          : [{ slotId: defaultSlotId, label: 'Foto principal' }]
+      };
+
+      if (variants.length > 0) {
+        updatedProduct.variantLabel = variantLabel;
+        updatedProduct.variants = variants;
+        selectedVariants[prodId] = variants[0].id;
+      }
+
+      // Actualizar foto asociada
+      const targetSlotId = getActiveSlotId(updatedProduct);
+      if (modalTempPhotoDataUrl) {
+        savedPhotos[targetSlotId] = modalTempPhotoDataUrl;
+      } else if (modalPhotoRemoved) {
+        delete savedPhotos[targetSlotId];
+      }
+
+      if (existingProd) {
+        const idx = products.findIndex(p => p.id === editingProductId);
+        products[idx] = updatedProduct;
+        showToast(`Producto actualizado: ${name}`);
+      } else {
+        products.push(updatedProduct);
+        showToast(`Nuevo producto añadido: ${name}`);
+      }
+
+      saveDraftToLocalStorage();
+      closeProductEditorModal();
+      renderProducts();
+    }
+
+    /**
+     * Eliminar producto o restaurar borrador con modal de confirmación propio
+     */
+    function askDeleteProduct(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+
+      document.getElementById('confirmModalTitle').textContent = `¿Eliminar "${prod.name}"?`;
+      document.getElementById('confirmModalMessage').textContent = 'Se quitará este artículo del catálogo. Podrás descargar después el nuevo index.html.';
+      document.getElementById('confirmModalAcceptBtn').onclick = () => {
+        products = products.filter(p => p.id !== productId);
+        if (prod.photoSlots) {
+          prod.photoSlots.forEach(s => delete savedPhotos[s.slotId]);
+        }
+        saveDraftToLocalStorage();
+        closeConfirmActionModal();
+        renderProducts();
+        showToast('Producto eliminado del catálogo');
+      };
+
+      const modal = document.getElementById('confirmActionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openResetConfirmModal() {
+      document.getElementById('confirmModalTitle').textContent = '¿Restaurar cambios locales?';
+      document.getElementById('confirmModalMessage').textContent = 'Se descartarán los cambios guardados en la memoria del navegador y volverán los datos incrustados del archivo.';
+      document.getElementById('confirmModalAcceptBtn').onclick = () => {
+        try {
+          localStorage.removeItem(LOCAL_DRAFT_KEY);
+        } catch (e) {}
+        closeConfirmActionModal();
+        initCatalogState();
+        isAdminMode = true;
+        updateAdminBarVisibility();
+        renderProducts();
+        showToast('Cambios locales restaurados');
+      };
+
+      const modal = document.getElementById('confirmActionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmActionModal() {
+      const modal = document.getElementById('confirmActionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Vista ampliada (Lightbox)
+     */
+    function openLightbox(productId, event) {
+      if (event) event.stopPropagation();
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      activeLightboxProduct = product;
+      const activeVar = getActiveVariant(product);
+      const variantId = activeVar ? activeVar.id : null;
+      const slotId = getActiveSlotId(product);
+      const photoUrl = savedPhotos[slotId] || null;
+
+      const imgEl = document.getElementById('lightboxImage');
+      const svgFallback = document.getElementById('lightboxSvgFallback');
+
+      if (photoUrl) {
+        imgEl.src = photoUrl;
+        imgEl.classList.remove('hidden');
+        svgFallback.classList.add('hidden');
+        svgFallback.classList.remove('flex');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        svgFallback.innerHTML = `<div class="w-full max-w-md aspect-[4/3] rounded-2xl overflow-hidden shadow-sm border border-cardborder">${getPlaceholderSvg(product.artKey, variantId)}</div>`;
+        svgFallback.classList.remove('hidden');
+        svgFallback.classList.add('flex');
+      }
+
+      document.getElementById('lightboxCategory').textContent = product.category;
+      document.getElementById('lightboxTitle').textContent = activeVar
+        ? `${product.name} — ${activeVar.label}`
+        : product.name;
+      document.getElementById('lightboxPrice').textContent = formatEuro(activeVar ? activeVar.price : product.price);
+      document.getElementById('lightboxDescription').textContent = product.description;
+
+      document.getElementById('lightboxAddBtn').onclick = () => {
+        addToCart(product.id);
+        closeLightbox();
+      };
+
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      activeLightboxProduct = null;
+    }
+
+    /**
+     * Carrito de pedido y envío por WhatsApp
+     */
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const activeVar = getActiveVariant(product);
+      const variantId = activeVar ? activeVar.id : 'default';
+      let variantLabel = activeVar ? activeVar.label : null;
+      let customKey = '';
+
+      if (product.personalizable) {
+        const typedName = (customNames[product.id] || '').trim();
+        if (typedName) {
+          variantLabel = `Nombre: "${typedName}"`;
+          customKey = `__${typedName.toLowerCase()}`;
+        } else {
+          variantLabel = 'Sin nombre especificado';
+          customKey = '__sin-nombre';
+        }
+      }
+
+      const price = activeVar ? activeVar.price : product.price;
+      const slotId = getActiveSlotId(product);
+      const key = `${productId}__${variantId}${customKey}`;
+
+      const existing = cart.find(item => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          productId,
+          slotId,
+          name: product.name,
+          variantLabel,
+          price,
+          qty: 1
+        });
+      }
+
+      if (product.personalizable) {
+        customNames[product.id] = '';
+        const inputEl = document.getElementById(`custom-input-${product.id}`);
+        if (inputEl) inputEl.value = '';
+      }
+
+      updateCartUI();
+      showToast(`Añadido: ${product.name}`);
+    }
+
+    function changeCartQty(key, delta) {
+      const item = cart.find(i => i.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.key !== key);
+      }
+      updateCartUI();
+    }
+
+    function removeCartItem(key) {
+      cart = cart.filter(i => i.key !== key);
+      updateCartUI();
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const headerBadge = document.getElementById('headerCartBadge');
+      const floatingBadge = document.getElementById('floatingCartBadge');
+      const floatingTotal = document.getElementById('floatingCartTotal');
+      const container = document.getElementById('cartItemsContainer');
+      const totalEl = document.getElementById('cartTotalPrice');
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      headerBadge.textContent = totalQty;
+      if (floatingBadge) floatingBadge.textContent = totalQty;
+      if (floatingTotal) floatingTotal.textContent = formatEuro(totalAmount);
+      totalEl.textContent = formatEuro(totalAmount);
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-14 px-4">
+            <div class="w-14 h-14 rounded-full bg-gold-soft text-pine mx-auto flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+            <p class="font-serif text-lg font-bold text-pine mb-1">Tu pedido está vacío</p>
+            <p class="text-xs text-stone-500">Añade los productos que te gusten para enviar tu pedido por WhatsApp.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => {
+        const thumbUrl = savedPhotos[item.slotId];
+        const thumbHtml = thumbUrl
+          ? `<img src="${thumbUrl}" alt="${escapeHtml(item.name)}" class="w-14 h-14 rounded-xl object-cover border border-cardborder shrink-0" />`
+          : `<div class="w-14 h-14 rounded-xl bg-gold-soft text-berry flex items-center justify-center shrink-0 border border-cardborder"><i class="fa-solid fa-gift"></i></div>`;
+
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-cardborder shadow-2xs flex items-center gap-3">
+            ${thumbHtml}
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-sm text-pine truncate">${escapeHtml(item.name)}</h3>
+              ${item.variantLabel ? `<p class="text-xs text-stone-500 truncate">${escapeHtml(item.variantLabel)}</p>` : ''}
+              <p class="text-xs font-bold text-berry mt-1">${formatEuro(item.price * item.qty)}</p>
+            </div>
+            <div class="flex items-center gap-1 bg-cream px-1.5 py-1 rounded-xl border border-cardborder">
+              <button
+                type="button"
+                onclick="changeCartQty('${item.key}', -1)"
+                class="w-6 h-6 rounded-lg hover:bg-stone-200 text-stone-700 flex items-center justify-center text-xs font-bold"
+                aria-label="Restar cantidad"
+              >-</button>
+              <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+              <button
+                type="button"
+                onclick="changeCartQty('${item.key}', 1)"
+                class="w-6 h-6 rounded-lg hover:bg-stone-200 text-stone-700 flex items-center justify-center text-xs font-bold"
+                aria-label="Sumar cantidad"
+              >+</button>
+            </div>
+            <button
+              type="button"
+              onclick="removeCartItem('${item.key}')"
+              class="text-stone-400 hover:text-berry p-1.5 transition"
+              aria-label="Eliminar artículo"
+            >
+              <i class="fa-regular fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCart(open) {
+      const overlay = document.getElementById('cartDrawerOverlay');
+      if (open) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      } else {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function buildOrderSummaryText() {
+      const customerName = (document.getElementById('customerNameInput').value || '').trim();
+      const customerNote = (document.getElementById('customerNoteInput').value || '').trim();
+
+      const lines = ['🎄 *¡Hola! Quiero hacer un pedido del Catálogo Navideño Artesanal:* 🎄'];
+      if (customerName) {
+        lines.push(`👤 *Nombre:* ${customerName}`);
+      }
+      lines.push('');
+
+      cart.forEach(item => {
+        const variantStr = item.variantLabel ? ` [${item.variantLabel}]` : '';
+        lines.push(`• ${item.qty}x ${item.name}${variantStr} (${formatEuro(item.price)}/ud) = *${formatEuro(item.price * item.qty)}*`);
+      });
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      lines.push('');
+      lines.push(`💰 *TOTAL:* ${formatEuro(total)}`);
+
+      if (customerNote) {
+        lines.push(`📝 *Notas:* ${customerNote}`);
+      }
+
+      return lines.join('\n');
+    }
+
+    function sendOrderWhatsApp() {
+      if (cart.length === 0) {
+        showToast('Añade primero algún producto a tu pedido');
+        return;
+      }
+      const encoded = encodeURIComponent(buildOrderSummaryText());
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`, '_blank');
+    }
+
+    function copyOrderSummary() {
+      if (cart.length === 0) {
+        showToast('Añade primero algún producto a tu pedido');
+        return;
+      }
+      const text = buildOrderSummaryText();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumen del pedido copiado');
+      } catch (err) {
+        showToast('No se pudo copiar el resumen');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * Genera el HTML autónomo completo ('index.html') con todos los productos y fotos incrustados,
+     * asegurando que al abrirse vuelva a mostrarse en Modo Cliente limpio por defecto.
+     */
+    function buildStandaloneIndexHtml() {
+      const clonedDoc = document.documentElement.cloneNode(true);
+
+      // Asegurar que la barra del Modo Gestor y todos los modales queden ocultos por defecto
+      const adminBar = clonedDoc.querySelector('#adminManagerBar');
+      if (adminBar) adminBar.classList.add('hidden');
+
+      ['lightboxModal', 'productEditorModal', 'backupShareModal', 'confirmActionModal', 'cartDrawerOverlay'].forEach(id => {
+        const el = clonedDoc.querySelector('#' + id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      // Vaciar contenedores dinámicos para que se rendericen limpios al cargar
+      const grid = clonedDoc.querySelector('#productsGrid');
+      if (grid) grid.innerHTML = '';
+      const catFilters = clonedDoc.querySelector('#categoryFilters');
+      if (catFilters) catFilters.innerHTML = '';
+      const cartCont = clonedDoc.querySelector('#cartItemsContainer');
+      if (cartCont) cartCont.innerHTML = '';
+
+      // Serializar los productos actuales y las fotos cargadas dentro del script JSON
+      const stateScript = clonedDoc.querySelector('#embedded-catalog-state');
+      if (stateScript) {
+        const payload = {
+          products,
+          photos: savedPhotos
+        };
+        stateScript.textContent = JSON.stringify(payload, null, 2).replace(/<\/script>/gi, '<\\/script>');
+      }
+
+      return '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+    }
+
+    function downloadUpdatedIndexHtml() {
+      try {
+        const fullHtml = buildStandaloneIndexHtml();
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+
+        const sizeKb = Math.round(blob.size / 1024);
+        const sizeLabel = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(2)} MB` : `${sizeKb} KB`;
+        const infoEl = document.getElementById('exportSizeInfo');
+        if (infoEl) {
+          infoEl.textContent = `Archivo: index.html (${sizeLabel}) · Modo Cliente listo`;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        showToast('Descargando index.html actualizado...');
+        openBackupShareModal();
+      } catch (err) {
+        console.error(err);
+        showToast('Error al generar index.html');
+      }
+    }
+
+    function openBackupShareModal() {
+      const modal = document.getElementById('backupShareModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupShareModal() {
+      const modal = document.getElementById('backupShareModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function shareIndexHtmlFile() {
+      try {
+        const fullHtml = buildStandaloneIndexHtml();
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const file = new File([blob], 'index.html', { type: 'text/html;charset=utf-8' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'index.html - Catálogo Navideño',
+            text: 'Archivo maestro index.html actualizado para subir a GitHub Pages'
+          });
+        } else {
+          downloadUpdatedIndexHtml();
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Usa "Descargar index.html" o "Copiar Código HTML"');
+        }
+      }
+    }
+
+    function copyFullIndexHtml() {
+      const fullHtml = buildStandaloneIndexHtml();
+      const textarea = document.createElement('textarea');
+      textarea.value = fullHtml;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Código completo de index.html copiado');
+      } catch (err) {
+        showToast('No se pudo copiar el código');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeProductEditorModal();
+        closeBackupShareModal();
+        closeConfirmActionModal();
+        toggleCart(false);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCatalogState();
+      updateAdminBarVisibility();
+      renderProducts();
+      updateCartUI();
+    });
+  </script>
+
+</body></html>
